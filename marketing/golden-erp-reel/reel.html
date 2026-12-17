@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>GOLDEN ERP — نظام المناديب — Reel</title>
+<link rel="stylesheet" href="node_modules/@fontsource/cairo/400.css">
+<link rel="stylesheet" href="node_modules/@fontsource/cairo/600.css">
+<link rel="stylesheet" href="node_modules/@fontsource/cairo/700.css">
+<link rel="stylesheet" href="node_modules/@fontsource/cairo/800.css">
+<link rel="stylesheet" href="node_modules/@fontsource/cairo/900.css">
+<link rel="stylesheet" href="node_modules/@fontsource/inter/700.css">
+<link rel="stylesheet" href="node_modules/@fontsource/inter/800.css">
+<script src="node_modules/gsap/dist/gsap.min.js"></script>
+<script src="node_modules/lucide/dist/umd/lucide.min.js"></script>
+<style>
+  /* Golden Chips identity (same tokens as the app's web/src/styles.css) */
+  :root {
+    --gold: #E8B23A; --gold-2: #C98A12; --gold-hi: #F6D47A; --brand: #9A5B13;
+    --cream: #F7EBDD; --muted: #D9C7B4; --ok: #4ADE80; --bad: #F87171;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #150E0A; }
+  body { font-family: "Cairo", "Inter", sans-serif; color: var(--cream); -webkit-font-smoothing: antialiased; }
+  .num { font-family: "Inter", "Cairo", sans-serif; font-feature-settings: "tnum"; }
+
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden;
+    background: radial-gradient(1100px 800px at 85% 5%, rgba(232,178,58,.30), transparent 60%),
+                radial-gradient(900px 700px at 0% 100%, rgba(201,138,18,.22), transparent 60%),
+                linear-gradient(165deg, #2A1C12 0%, #150E0A 70%); }
+  .grain { position: absolute; inset: 0; opacity: .35; background-image: radial-gradient(rgba(255,255,255,.06) 1px, transparent 1px); background-size: 22px 22px; }
+  #glow { position: absolute; width: 1400px; height: 1400px; left: -160px; top: 260px; border-radius: 50%; background: radial-gradient(circle, rgba(232,178,58,.22), transparent 62%); }
+
+  .scene { position: absolute; inset: 0; opacity: 0; visibility: hidden; }
+  .center { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .head { position: absolute; top: 250px; left: 40px; right: 40px; }
+  .gold { background: linear-gradient(90deg, var(--gold-hi), var(--gold) 55%, var(--gold-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  h1 { font-weight: 900; font-size: 96px; line-height: 1.22; color: #fff; }
+  h2 { font-weight: 800; font-size: 74px; line-height: 1.25; color: #fff; margin-top: 24px; }
+  .sub { font-size: 40px; font-weight: 600; color: var(--muted); line-height: 1.5; }
+  .kicker { display: inline-flex; align-items: center; gap: 14px; font-size: 34px; font-weight: 700; color: var(--gold);
+    padding: 12px 30px; border-radius: 999px; background: rgba(232,178,58,.12); border: 1.5px solid rgba(232,178,58,.35); }
+  .kicker svg { width: 36px; height: 36px; }
+  .w { display: inline-block; }
+
+  .logo-mark { width: 200px; height: 200px; border-radius: 52px; display: grid; place-items: center; position: relative; overflow: hidden;
+    font-family: "Inter"; font-weight: 800; font-size: 88px; color: #2A1A08; letter-spacing: 2px;
+    background: linear-gradient(135deg, #F6D47A 0%, #E8B23A 45%, #C98A12 100%); box-shadow: inset 0 3px 0 rgba(255,255,255,.45), 0 30px 90px rgba(232,178,58,.45); }
+  .logo-mark .shine { position: absolute; top: -50%; left: -80%; width: 60%; height: 200%; transform: rotate(20deg); background: linear-gradient(90deg, transparent, rgba(255,255,255,.75), transparent); }
+  .wordmark { font-family: "Inter"; font-weight: 800; font-size: 84px; letter-spacing: 8px; color: #fff; direction: ltr; }
+
+  .card { background: rgba(36,26,19,.94); border: 1.5px solid rgba(232,178,58,.25); border-radius: 36px; box-shadow: 0 30px 80px rgba(0,0,0,.45); }
+  .chip { display: inline-flex; align-items: center; gap: 14px; padding: 18px 28px; border-radius: 22px; font-size: 34px; font-weight: 700;
+    color: var(--cream); background: rgba(42,30,23,.94); border: 1.5px solid rgba(232,178,58,.28); box-shadow: 0 10px 30px rgba(0,0,0,.35); white-space: nowrap; }
+  .chip svg { width: 38px; height: 38px; color: var(--gold); flex: none; }
+  .pill { position: absolute; display: flex; align-items: center; gap: 16px; padding: 20px 34px; border-radius: 999px; font-size: 38px; font-weight: 800; white-space: nowrap; }
+  .pill svg { width: 46px; height: 46px; }
+  .pill.green { color: #10281A; background: linear-gradient(135deg, #86EFAC, #4ADE80); box-shadow: 0 20px 60px rgba(74,222,128,.35); }
+  .pill.goldbg { color: #2A1A08; background: linear-gradient(135deg, #F6D47A, #E8B23A); box-shadow: 0 20px 60px rgba(232,178,58,.4); }
+  .pill.red { color: #fff; background: linear-gradient(135deg, #EF4444, #B42318); box-shadow: 0 20px 60px rgba(239,68,68,.35); }
+
+  .phone { position: absolute; width: 500px; height: 1020px; border-radius: 74px; padding: 18px; background: #0b0806;
+    border: 3px solid #4a382a; box-shadow: 0 60px 120px rgba(0,0,0,.65), 0 0 0 10px rgba(232,178,58,.08); }
+  .phone .vp { width: 100%; height: 100%; border-radius: 58px; overflow: hidden; position: relative; background: #fff; }
+  .phone .vp img { position: absolute; top: 0; left: 0; width: 100%; }
+  .phone .notch { position: absolute; top: 30px; left: 50%; width: 150px; height: 40px; margin-left: -75px; border-radius: 30px; background: #0b0806; z-index: 2; }
+
+  /* S1 */
+  #s1 .floaters svg { position: absolute; color: rgba(232,178,58,.32); width: 130px; height: 130px; }
+  #s1 .line { font-size: 68px; font-weight: 800; color: #fff; line-height: 1.4; position: relative; display: inline-block; }
+  #s1 .strike { position: absolute; right: -10px; left: -10px; top: 54%; height: 10px; border-radius: 6px; background: var(--bad); transform-origin: right center; transform: scaleX(0); }
+  #s1 .q { font-size: 110px; font-weight: 900; }
+
+  /* S3 van loading */
+  .depot { position: absolute; top: 720px; width: 300px; height: 300px; border-radius: 60px; display: grid; place-items: center; }
+  .depot svg { width: 190px; height: 190px; color: var(--gold); }
+  .depot .cap { position: absolute; bottom: -70px; font-size: 36px; font-weight: 800; color: #fff; white-space: nowrap; }
+  .box { position: absolute; top: 830px; right: 380px; width: 84px; height: 84px; border-radius: 20px; display: grid; place-items: center;
+    background: linear-gradient(135deg, #F6D47A, #C98A12); box-shadow: 0 10px 30px rgba(232,178,58,.4); }
+  .box svg { width: 50px; height: 50px; color: #2A1A08; }
+  .load { position: absolute; left: 70px; right: 70px; top: 1170px; padding: 36px 44px; }
+  .load .r { display: flex; justify-content: space-between; align-items: center; font-size: 36px; font-weight: 700; padding: 14px 0; border-bottom: 1.5px solid rgba(232,178,58,.15); }
+  .load .r:last-child { border: 0; }
+  .load .r b { font-family: "Inter"; font-size: 40px; color: var(--gold); direction: ltr; }
+  .ok-ic { color: var(--ok); width: 40px; height: 40px; vertical-align: middle; }
+
+  /* S5 controls */
+  .rules { position: absolute; left: 70px; right: 70px; top: 700px; display: flex; flex-direction: column; gap: 26px; }
+  .rule { display: flex; align-items: center; gap: 30px; padding: 34px 40px; }
+  .rule .ic { width: 110px; height: 110px; border-radius: 30px; flex: none; display: grid; place-items: center; background: rgba(232,178,58,.12); border: 1.5px solid rgba(232,178,58,.35); }
+  .rule .ic svg { width: 60px; height: 60px; color: var(--gold); }
+  .rule b { display: block; font-size: 42px; font-weight: 800; color: #fff; line-height: 1.3; }
+  .rule span { font-size: 30px; font-weight: 600; color: var(--muted); }
+  .rule .chk { margin-inline-start: auto; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: rgba(74,222,128,.15); flex: none; }
+  .rule .chk svg { width: 40px; height: 40px; color: var(--ok); }
+
+  /* S6 settlement */
+  .settle { position: absolute; left: 60px; right: 60px; padding: 34px 42px; }
+  .settle .t { display: flex; align-items: center; gap: 16px; font-size: 38px; font-weight: 800; color: var(--gold); margin-bottom: 20px; }
+  .settle .t svg { width: 46px; height: 46px; }
+  .settle .r { display: grid; grid-template-columns: 1fr 170px 170px; gap: 10px; align-items: center; font-size: 33px; font-weight: 700; padding: 12px 0; border-bottom: 1.5px solid rgba(232,178,58,.14); }
+  .settle .r.h { font-size: 27px; color: var(--muted); }
+  .settle .r span:not(:first-child) { text-align: center; }
+  .settle .r:last-child { border: 0; }
+  .settle .st { display: flex; align-items: center; justify-content: space-between; margin-top: 18px; padding: 18px 26px; border-radius: 20px; font-size: 32px; font-weight: 800; }
+  .st.ok { background: rgba(74,222,128,.13); color: var(--ok); }
+  .st.warn { background: rgba(248,113,113,.13); color: #FCA5A5; }
+  .st svg { width: 40px; height: 40px; }
+  .big { font-family: "Inter"; font-weight: 800; font-size: 60px; color: #fff; direction: ltr; }
+
+  /* S7 performance */
+  .perf { position: absolute; left: 60px; right: 60px; top: 690px; padding: 40px 44px; }
+  .rep { display: grid; grid-template-columns: 190px 1fr 140px; align-items: center; gap: 22px; margin-bottom: 34px; font-size: 36px; font-weight: 800; }
+  .rep:last-child { margin-bottom: 0; }
+  .rep .bar { height: 38px; border-radius: 19px; background: rgba(255,255,255,.07); overflow: hidden; position: relative; }
+  .rep .bar b { position: absolute; right: 0; top: 0; bottom: 0; border-radius: 19px; background: linear-gradient(270deg, var(--gold-2), var(--gold-hi)); transform-origin: right; transform: scaleX(0); }
+  .rep .pc { font-family: "Inter"; text-align: left; direction: ltr; color: #fff; }
+  .legend { display: flex; gap: 34px; font-size: 28px; color: var(--muted); font-weight: 700; margin-bottom: 30px; }
+  .kpis { position: absolute; left: 60px; right: 60px; top: 1200px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .kpi { padding: 34px 34px; }
+  .kpi .l { font-size: 31px; font-weight: 700; color: var(--muted); }
+  .kpi .v { font-family: "Inter"; font-weight: 800; font-size: 78px; color: #fff; direction: ltr; text-align: right; margin-top: 6px; }
+  .kpi .n { font-size: 27px; font-weight: 700; color: var(--gold); margin-top: 6px; }
+
+  /* S8 flow */
+  .flow { position: absolute; left: 60px; right: 60px; top: 720px; height: 260px; }
+  .node { position: absolute; top: 0; width: 210px; display: flex; flex-direction: column; align-items: center; gap: 16px; font-size: 31px; font-weight: 800; text-align: center; line-height: 1.25; }
+  .node .ic { width: 150px; height: 150px; border-radius: 40px; display: grid; place-items: center; background: rgba(42,30,23,.95); border: 2px solid rgba(232,178,58,.45); }
+  .node .ic svg { width: 72px; height: 72px; color: var(--gold); }
+  .flow .link { position: absolute; top: 74px; height: 6px; border-radius: 3px; background: linear-gradient(270deg, var(--gold-hi), var(--gold-2)); transform-origin: right; transform: scaleX(0); }
+  .trust { position: absolute; left: 60px; right: 60px; top: 1110px; display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; }
+
+  .cta { display: inline-flex; align-items: center; gap: 22px; padding: 36px 70px; border-radius: 999px; font-size: 54px; font-weight: 900; color: #2A1A08;
+    background: linear-gradient(135deg, #F6D47A, #E8B23A 55%, #C98A12); box-shadow: 0 30px 80px rgba(232,178,58,.45); }
+  .cta svg { width: 60px; height: 60px; }
+
+  #wipe { position: absolute; left: -10%; width: 120%; height: 2400px; top: 2000px; transform: rotate(-8deg); z-index: 50; background: linear-gradient(180deg, #F6D47A, #E8B23A 40%, #C98A12); }
+  #progress { position: absolute; top: 0; right: 0; height: 8px; width: 1080px; transform-origin: right; transform: scaleX(0); z-index: 60; background: linear-gradient(270deg, var(--gold-hi), var(--gold-2)); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="grain"></div>
+  <div id="glow"></div>
+
+  <!-- S1 — the pain of every distribution manager -->
+  <section class="scene center" id="s1">
+    <div class="floaters">
+      <i data-lucide="truck" style="top:250px;left:90px"></i>
+      <i data-lucide="notebook-pen" style="top:300px;right:110px"></i>
+      <i data-lucide="banknote" style="top:1430px;left:140px"></i>
+      <i data-lucide="message-circle" style="top:1470px;right:150px"></i>
+    </div>
+    <div class="center" style="margin-top:520px">
+      <div class="sub" id="l0" style="color:var(--gold);font-weight:800;font-size:44px;margin-bottom:26px">مندوبك رجع آخر النهار…</div>
+      <div class="line" id="l1">الفواتير على ورق<span class="strike"></span></div>
+      <div class="line" id="l2">الكاش ما يطابقش المبيعات<span class="strike"></span></div>
+      <div class="line" id="l3">والبضاعة ناقصة من السيارة<span class="strike"></span></div>
+      <div class="q gold" id="l4" style="margin-top:40px">وين مشت الفلوس؟</div>
+    </div>
+  </section>
+
+  <!-- S2 — reveal -->
+  <section class="scene center" id="s2">
+    <div class="center" style="margin-top:470px" id="s2in">
+      <div class="logo-mark" id="logo">GC<span class="shine"></span></div>
+      <div class="wordmark" id="wm" style="margin-top:50px">GOLDEN ERP</div>
+      <div class="kicker" id="s2k" style="margin-top:44px;font-size:40px"><i data-lucide="truck"></i>نظام المناديب والتوزيع</div>
+      <h1 id="s2h" style="margin-top:40px"><span class="w">مناديبك…</span><br><span class="w gold">تحت</span> <span class="w gold">السيطرة</span></h1>
+      <p class="sub" id="s2p" style="margin-top:26px">من تحميل السيارة الصبح… لتسوية آخر اليوم</p>
+    </div>
+  </section>
+
+  <!-- S3 — morning: van loading -->
+  <section class="scene" id="s3">
+    <div class="head center">
+      <div class="kicker"><i data-lucide="sunrise"></i>الصبح</div>
+      <h2>تحميل السيارة<br><span class="gold">بإذن أمين المخزن</span></h2>
+    </div>
+    <div class="depot card" id="dep" style="right:70px"><i data-lucide="warehouse"></i><span class="cap">المخزن الرئيسي</span></div>
+    <div class="depot card" id="van" style="left:70px"><i data-lucide="truck"></i><span class="cap">سيارة المندوب</span></div>
+    <div class="box" id="bx1"><i data-lucide="package"></i></div>
+    <div class="box" id="bx2"><i data-lucide="package"></i></div>
+    <div class="box" id="bx3"><i data-lucide="package"></i></div>
+    <div class="load card" id="load">
+      <div class="r"><span>رقائق بطاطس 40غ</span><b>240 كيس</b></div>
+      <div class="r"><span>رقائق ذرة 25غ</span><b>144 كيس</b></div>
+      <div class="r"><span>اعتماد أمين المخزن</span><span><i data-lucide="circle-check" class="ok-ic"></i></span></div>
+    </div>
+    <div class="pill red" id="exp" style="left:50%;top:1540px;transform:translateX(-50%)"><i data-lucide="ban"></i>تشغيلة منتهية؟ ما تطلعش للسوق</div>
+  </section>
+
+  <!-- S4 — the rep's day on the phone -->
+  <section class="scene" id="s4">
+    <div class="head center">
+      <div class="kicker"><i data-lucide="smartphone"></i>تطبيق المندوب</div>
+      <h2>مسار اليوم في جيبه<br><span class="gold">فاتورة · تحصيل · زيارة</span></h2>
+    </div>
+    <div class="phone" id="ph4" style="left:290px;top:640px"><div class="notch"></div><div class="vp"><img id="ph4img" src="assets/phone-rep.png"></div></div>
+    <div class="pill green" id="off" style="left:40px;top:860px"><i data-lucide="wifi-off"></i>يشتغل بدون إنترنت</div>
+    <div class="pill goldbg" id="on" style="right:40px;top:1360px"><i data-lucide="refresh-cw"></i>يتزامن تلقائيًا</div>
+    <div class="pill goldbg" id="dup" style="left:60px;top:1560px;background:rgba(36,26,19,.96);color:var(--cream);border:1.5px solid rgba(232,178,58,.4);box-shadow:0 20px 50px rgba(0,0,0,.5)"><i data-lucide="copy-x" style="color:var(--gold)"></i>ولا فاتورة تتكرر</div>
+  </section>
+
+  <!-- S5 — built-in controls -->
+  <section class="scene" id="s5">
+    <div class="head center">
+      <div class="kicker"><i data-lucide="shield-check"></i>ضوابط ذكية</div>
+      <h2>قواعد تحمي <span class="gold">فلوسك</span></h2>
+    </div>
+    <div class="rules" id="rules">
+      <div class="card rule"><div class="ic"><i data-lucide="tag"></i></div><div><b>المندوب ما يكتبش السعر</b><span>السعر من قائمة الأسعار أو سعر العميل الخاص</span></div><div class="chk"><i data-lucide="check"></i></div></div>
+      <div class="card rule"><div class="ic"><i data-lucide="percent"></i></div><div><b>سقف خصم لكل مندوب</b><span>ولا خصم فوق المسموح</span></div><div class="chk"><i data-lucide="check"></i></div></div>
+      <div class="card rule"><div class="ic"><i data-lucide="credit-card"></i></div><div><b>حد ائتمان لكل عميل</b><span>يُفحص مع كل فاتورة آجلة</span></div><div class="chk"><i data-lucide="check"></i></div></div>
+      <div class="card rule"><div class="ic"><i data-lucide="route"></i></div><div><b>عملاء مساره فقط</b><span>كل مندوب على منطقته ومساراته</span></div><div class="chk"><i data-lucide="check"></i></div></div>
+    </div>
+  </section>
+
+  <!-- S6 — end of day settlement -->
+  <section class="scene" id="s6">
+    <div class="head center">
+      <div class="kicker"><i data-lucide="moon"></i>آخر اليوم</div>
+      <h2>تسوية في دقائق<br><span class="gold">مش في ساعات</span></h2>
+    </div>
+    <div class="card settle" id="cash" style="top:690px">
+      <div class="t"><i data-lucide="banknote"></i>تسليم العهدة النقدية</div>
+      <div style="display:flex;justify-content:space-between;align-items:end">
+        <div><div class="sub" style="font-size:30px">صرّح بها المندوب</div><div class="big"><span id="cDecl">0.000</span></div></div>
+        <div style="text-align:left"><div class="sub" style="font-size:30px">عدّها أمين الصندوق</div><div class="big"><span id="cCount">0.000</span></div></div>
+      </div>
+      <div class="st ok" id="cOk"><span>متطابق — تم التأكيد</span><i data-lucide="circle-check"></i></div>
+    </div>
+    <div class="card settle" id="stock" style="top:1150px">
+      <div class="t"><i data-lucide="clipboard-list"></i>جرد السيارة — يعتمده المشرف</div>
+      <div class="r h"><span>الصنف</span><span>الدفتري</span><span>المعدود</span></div>
+      <div class="r"><span>رقائق بطاطس 40غ</span><span class="num">96</span><span class="num">96</span></div>
+      <div class="r"><span>رقائق ذرة 25غ</span><span class="num">60</span><span class="num" style="color:#FCA5A5">58</span></div>
+      <div class="st warn" id="sWarn"><span>عجز 2 كيس ← يُسجَّل على المندوب بالتكلفة</span><i data-lucide="triangle-alert"></i></div>
+    </div>
+  </section>
+
+  <!-- S7 — performance, targets, commissions -->
+  <section class="scene" id="s7">
+    <div class="head center">
+      <div class="kicker"><i data-lucide="target"></i>الأداء والأهداف</div>
+      <h2>اعرف مين يشتغل<br><span class="gold">بالأرقام</span></h2>
+    </div>
+    <div class="card perf" id="perf">
+      <div class="legend"><span>تحقيق هدف المبيعات — هذا الشهر</span></div>
+      <div class="rep"><span>مندوب 1</span><span class="bar"><b style="width:100%"></b></span><span class="pc"><span id="p1">0</span>%</span></div>
+      <div class="rep"><span>مندوب 2</span><span class="bar"><b style="width:85%"></b></span><span class="pc"><span id="p2">0</span>%</span></div>
+      <div class="rep"><span>مندوب 3</span><span class="bar"><b style="width:70%"></b></span><span class="pc"><span id="p3">0</span>%</span></div>
+    </div>
+    <div class="kpis" id="kpis">
+      <div class="card kpi"><div class="l">الزيارات</div><div class="v"><span id="vis">0</span>/20</div><div class="n">نتيجة كل زيارة مسجّلة</div></div>
+      <div class="card kpi"><div class="l">العمولة</div><div class="v"><span id="com">0.0</span>%</div><div class="n">على المحصّل فعلًا — مش الآجل</div></div>
+    </div>
+  </section>
+
+  <!-- S8 — accounting happens by itself -->
+  <section class="scene" id="s8">
+    <div class="head center">
+      <div class="kicker"><i data-lucide="sparkles"></i>محاسبة تلقائية</div>
+      <h2>كل حركة للمندوب<br><span class="gold">تنزل في الحسابات</span></h2>
+    </div>
+    <div class="flow" id="flow">
+      <div class="node" style="right:0"><div class="ic"><i data-lucide="file-text"></i></div>فاتورة ميدانية</div>
+      <div class="link" style="right:180px;width:100px"></div>
+      <div class="node" style="right:250px"><div class="ic"><i data-lucide="hand-coins"></i></div>عهدة المندوب</div>
+      <div class="link" style="right:430px;width:100px"></div>
+      <div class="node" style="right:500px"><div class="ic"><i data-lucide="book-open-check"></i></div>قيد محاسبي</div>
+      <div class="link" style="right:680px;width:100px"></div>
+      <div class="node" style="right:750px"><div class="ic"><i data-lucide="bar-chart-3"></i></div>تقرير لحظي</div>
+    </div>
+    <div class="trust" id="trust">
+      <span class="chip"><i data-lucide="history"></i>كل عملية في سجل التدقيق</span>
+      <span class="chip"><i data-lucide="users"></i>فصل مهام: المندوب ≠ أمين الصندوق</span>
+      <span class="chip"><i data-lucide="message-square"></i>رسائل واتساب للعملاء</span>
+      <span class="chip"><i data-lucide="map-pin"></i>موقع الزيارة (اختياري)</span>
+      <span class="chip"><i data-lucide="languages"></i>عربي وإنجليزي</span>
+    </div>
+  </section>
+
+  <!-- S9 — CTA -->
+  <section class="scene center" id="s9">
+    <div class="center" style="margin-top:400px">
+      <div class="logo-mark" id="logo2" style="width:160px;height:160px;border-radius:42px;font-size:70px">GC<span class="shine"></span></div>
+      <div class="wordmark" style="margin-top:36px;font-size:72px">GOLDEN ERP</div>
+      <div class="sub" style="margin-top:10px;color:var(--gold);font-weight:800">نظام المناديب والتوزيع</div>
+      <h1 id="s9h" style="margin-top:50px;font-size:86px">خلّي التوزيع<br><span class="gold">يشتغل بالأرقام</span></h1>
+      <div class="cta" id="cta" style="margin-top:60px"><i data-lucide="rocket"></i><span id="ctaText">اطلب تجربة مجانية</span></div>
+      <p class="sub" id="s9p" style="margin-top:40px;font-size:38px"><span id="ctaNote">الرابط في البايو</span></p>
+    </div>
+  </section>
+
+  <div id="wipe"></div>
+  <div id="progress"></div>
+</div>
+
+<script>
+  lucide.createIcons({ attrs: { "stroke-width": 1.9 } });
+
+  // Optional overrides: reel.html?cta=...&note=...
+  const qs = new URLSearchParams(location.search);
+  if (qs.get("cta")) document.getElementById("ctaText").textContent = qs.get("cta");
+  if (qs.get("note")) document.getElementById("ctaNote").textContent = qs.get("note");
+
+  const DUR = 36; // seconds — scene cut times below; music.py uses the same list
+  const CUTS = [3.8, 7.4, 11.6, 16.0, 20.2, 25.0, 29.4, 32.6];
+  const tl = gsap.timeline({ paused: true, defaults: { ease: "power3.out" } });
+  const $ = (s) => document.querySelector(s);
+  const $$ = (s) => document.querySelectorAll(s);
+  const show = (id, at) => tl.set(id, { autoAlpha: 1 }, at);
+  const hide = (id, at) => tl.set(id, { autoAlpha: 0 }, at);
+  const wipe = (at) => tl.fromTo("#wipe", { y: 0 }, { y: -4900, duration: 0.7, ease: "power2.inOut" }, at - 0.35);
+  const head = (sc, at) => tl.from(`${sc} .head > *`, { y: 50, opacity: 0, duration: .5, stagger: .1 }, at);
+  function counter(el, to, decimals, at, dur, sep) {
+    const o = { v: 0 };
+    tl.to(o, { v: to, duration: dur, ease: "power2.out", onUpdate: () => {
+      let s = o.v.toFixed(decimals); if (sep) s = Number(s).toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+      $(el).textContent = s; } }, at);
+  }
+  const [c1, c2, c3, c4, c5, c6, c7, c8] = CUTS;
+
+  tl.to("#progress", { scaleX: 1, duration: DUR, ease: "none" }, 0);
+  tl.to("#glow", { x: 200, y: -260, duration: DUR, ease: "sine.inOut" }, 0);
+
+  /* S1 — hook */
+  show("#s1", 0);
+  tl.from("#s1 .floaters svg", { scale: 0, rotation: -40, opacity: 0, duration: .6, stagger: .06 }, 0);
+  tl.to("#s1 .floaters svg", { y: "+=40", rotation: "+=12", duration: c1, ease: "sine.inOut", stagger: .1 }, 0.3);
+  tl.from("#l0", { y: 30, opacity: 0, duration: .4 }, 0.05);
+  ["#l1", "#l2", "#l3"].forEach((l, i) => {
+    tl.from(l, { y: 60, opacity: 0, duration: .45 }, 0.4 + i * 0.5);
+    tl.to(l + " .strike", { scaleX: 1, duration: .25, ease: "power2.in" }, 0.7 + i * 0.5);
+    tl.to(l, { opacity: .45, duration: .25 }, 0.85 + i * 0.5);
+  });
+  tl.from("#l4", { scale: .6, opacity: 0, duration: .5, ease: "back.out(2)" }, 2.05);
+  tl.to("#l4", { x: 12, duration: .06, repeat: 5, yoyo: true, ease: "none" }, 2.6);
+  wipe(c1); hide("#s1", c1);
+
+  /* S2 — reveal */
+  show("#s2", c1);
+  tl.from("#logo", { scale: 0, rotation: -25, duration: .8, ease: "back.out(1.8)" }, c1 + .1);
+  tl.fromTo("#logo .shine", { x: 0 }, { x: 700, duration: .9, ease: "power2.inOut" }, c1 + .7);
+  tl.from("#wm", { letterSpacing: "40px", opacity: 0, duration: .8 }, c1 + .4);
+  tl.from("#s2k", { y: 30, opacity: 0, duration: .45 }, c1 + .7);
+  tl.from("#s2h .w", { y: 70, opacity: 0, duration: .5, stagger: .1 }, c1 + 1.0);
+  tl.from("#s2p", { y: 30, opacity: 0, duration: .5 }, c1 + 1.7);
+  tl.to("#s2in", { scale: 1.05, duration: c2 - c1, ease: "none" }, c1);
+  wipe(c2); hide("#s2", c2);
+
+  /* S3 — loading */
+  show("#s3", c2); head("#s3", c2 + .1);
+  tl.from("#dep", { x: 300, opacity: 0, duration: .6 }, c2 + .3);
+  tl.from("#van", { x: -300, opacity: 0, duration: .6 }, c2 + .4);
+  ["#bx1", "#bx2", "#bx3"].forEach((b, i) => {
+    tl.fromTo(b, { x: 0, y: 0, scale: 0, opacity: 1 }, { keyframes: [
+      { scale: 1, duration: .15 },
+      { x: -360, y: -140, duration: .35, ease: "sine.out" },
+      { x: -720, y: 0, scale: .4, duration: .35, ease: "sine.in" },
+      { opacity: 0, duration: .05 }] }, c2 + .9 + i * .35);
+  });
+  tl.to("#van", { scale: 1.08, duration: .12, yoyo: true, repeat: 5 }, c2 + 1.75);
+  tl.from("#load", { y: 100, opacity: 0, duration: .55 }, c2 + 1.5);
+  tl.from("#load .r", { x: 60, opacity: 0, duration: .35, stagger: .22 }, c2 + 1.8);
+  tl.from("#exp", { scale: 0, duration: .5, ease: "back.out(2)" }, c2 + 2.9);
+  tl.to("#exp", { x: "+=10", duration: .05, repeat: 5, yoyo: true, ease: "none" }, c2 + 3.4);
+  wipe(c3); hide("#s3", c3);
+
+  /* S4 — phone */
+  show("#s4", c3); head("#s4", c3 + .1);
+  tl.from("#ph4", { y: 520, rotation: 8, duration: .9 }, c3 + .15);
+  tl.fromTo("#ph4img", { y: 0 }, { y: -60, scale: 1.04, duration: 2.8, ease: "power1.inOut" }, c3 + 1.1);
+  tl.from("#off", { x: -420, opacity: 0, duration: .55, ease: "back.out(1.6)" }, c3 + .8);
+  tl.to("#off", { scale: 1.07, duration: .35, repeat: 3, yoyo: true, ease: "sine.inOut" }, c3 + 1.4);
+  tl.from("#on", { x: 420, opacity: 0, duration: .55, ease: "back.out(1.6)" }, c3 + 2.2);
+  tl.to("#on svg", { rotation: 360, duration: 1.2, ease: "none", transformOrigin: "50% 50%" }, c3 + 2.6);
+  tl.from("#dup", { y: 120, opacity: 0, duration: .5, ease: "back.out(1.6)" }, c3 + 3.0);
+  wipe(c4); hide("#s4", c4);
+
+  /* S5 — rules */
+  show("#s5", c4); head("#s5", c4 + .1);
+  tl.from("#rules .rule", { x: 300, opacity: 0, duration: .5, stagger: .32 }, c4 + .4);
+  tl.from("#rules .chk", { scale: 0, duration: .35, stagger: .32, ease: "back.out(2.5)" }, c4 + .85);
+  wipe(c5); hide("#s5", c5);
+
+  /* S6 — settlement */
+  show("#s6", c5); head("#s6", c5 + .1);
+  tl.from("#cash", { y: 120, opacity: 0, duration: .6 }, c5 + .35);
+  counter("#cDecl", 1240.5, 3, c5 + .6, 1.1, true);
+  counter("#cCount", 1240.5, 3, c5 + 1.0, 1.1, true);
+  tl.from("#cOk", { scale: .7, opacity: 0, duration: .4, ease: "back.out(2)" }, c5 + 2.1);
+  tl.from("#stock", { y: 120, opacity: 0, duration: .6 }, c5 + 2.2);
+  tl.from("#stock .r", { x: 60, opacity: 0, duration: .3, stagger: .15 }, c5 + 2.5);
+  tl.from("#sWarn", { scale: .7, opacity: 0, duration: .4, ease: "back.out(2)" }, c5 + 3.3);
+  wipe(c6); hide("#s6", c6);
+
+  /* S7 — performance */
+  show("#s7", c6); head("#s7", c6 + .1);
+  tl.from("#perf", { y: 120, opacity: 0, duration: .6 }, c6 + .3);
+  tl.to("#perf .bar b", { scaleX: 1, duration: 1.0, stagger: .2, ease: "power2.out" }, c6 + .7);
+  counter("#p1", 112, 0, c6 + .7, 1.0); counter("#p2", 95, 0, c6 + .9, 1.0); counter("#p3", 78, 0, c6 + 1.1, 1.0);
+  tl.from("#kpis .kpi", { y: 100, opacity: 0, duration: .5, stagger: .15 }, c6 + 1.6);
+  counter("#vis", 18, 0, c6 + 1.8, 1.0); counter("#com", 2.5, 1, c6 + 2.0, 1.0);
+  wipe(c7); hide("#s7", c7);
+
+  /* S8 — accounting */
+  show("#s8", c7); head("#s8", c7 + .1);
+  const nodes = $$("#flow .node"), links = $$("#flow .link");
+  nodes.forEach((n, i) => {
+    tl.from(n, { scale: 0, opacity: 0, duration: .4, ease: "back.out(2)" }, c7 + .4 + i * .35);
+    if (links[i]) tl.to(links[i], { scaleX: 1, duration: .3 }, c7 + .6 + i * .35);
+  });
+  tl.from("#trust .chip", { y: 60, opacity: 0, duration: .4, stagger: .12, ease: "back.out(1.7)" }, c7 + 1.7);
+  wipe(c8); hide("#s8", c8);
+
+  /* S9 — CTA */
+  show("#s9", c8);
+  tl.from("#logo2", { scale: 0, rotation: 25, duration: .7, ease: "back.out(1.8)" }, c8 + .05);
+  tl.fromTo("#logo2 .shine", { x: 0 }, { x: 600, duration: .8 }, c8 + .6);
+  tl.from("#s9 .wordmark, #s9 .sub", { opacity: 0, y: 30, duration: .5, stagger: .1 }, c8 + .2);
+  tl.from("#s9h", { y: 60, opacity: 0, duration: .55 }, c8 + .5);
+  tl.from("#cta", { scale: 0, duration: .6, ease: "back.out(2)" }, c8 + 1.0);
+  tl.to("#cta", { scale: 1.06, duration: .4, repeat: 5, yoyo: true, ease: "sine.inOut" }, c8 + 1.6);
+  tl.from("#s9p", { opacity: 0, y: 20, duration: .4 }, c8 + 1.5);
+  tl.set({}, {}, DUR);
+
+  window.DURATION = DUR;
+  window.CUTS = CUTS;
+  window.seek = (t) => { tl.seek(t, false); };
+  window.ready = Promise.all([document.fonts.ready, ...[...document.images].map((im) => im.decode().catch(() => {}))]).then(() => true);
+  if (!navigator.webdriver) tl.play(); // plays live when opened in a normal browser
+</script>
+</body>
+</html>

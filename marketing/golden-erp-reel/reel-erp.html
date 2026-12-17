@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>GOLDEN ERP — Reel</title>
+<link rel="stylesheet" href="node_modules/@fontsource/cairo/400.css">
+<link rel="stylesheet" href="node_modules/@fontsource/cairo/600.css">
+<link rel="stylesheet" href="node_modules/@fontsource/cairo/700.css">
+<link rel="stylesheet" href="node_modules/@fontsource/cairo/800.css">
+<link rel="stylesheet" href="node_modules/@fontsource/cairo/900.css">
+<link rel="stylesheet" href="node_modules/@fontsource/inter/700.css">
+<link rel="stylesheet" href="node_modules/@fontsource/inter/800.css">
+<script src="node_modules/gsap/dist/gsap.min.js"></script>
+<script src="node_modules/lucide/dist/umd/lucide.min.js"></script>
+<style>
+  /* Golden Chips identity (same tokens as web/src/styles.css) */
+  :root {
+    --gold: #E8B23A; --gold-2: #C98A12; --gold-hi: #F6D47A; --brand: #9A5B13;
+    --esp: #1E1510; --esp-2: #2A1E17; --esp-3: #150E0A;
+    --cream: #F7EBDD; --muted: #D9C7B4; --ok: #4ADE80; --bad: #F87171;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--esp-3); }
+  body { font-family: "Cairo", "Inter", sans-serif; color: var(--cream); -webkit-font-smoothing: antialiased; }
+  .num, .lat { font-family: "Inter", "Cairo", sans-serif; font-feature-settings: "tnum"; }
+
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden;
+    background: radial-gradient(1100px 800px at 85% 5%, rgba(232,178,58,.30), transparent 60%),
+                radial-gradient(900px 700px at 0% 100%, rgba(201,138,18,.22), transparent 60%),
+                linear-gradient(165deg, #2A1C12 0%, #150E0A 70%); }
+  .grain { position: absolute; inset: 0; pointer-events: none; opacity: .35;
+    background-image: radial-gradient(rgba(255,255,255,.06) 1px, transparent 1px); background-size: 22px 22px; }
+  #glow { position: absolute; width: 1400px; height: 1400px; left: -160px; top: 260px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(232,178,58,.22), transparent 62%); }
+
+  .scene { position: absolute; inset: 0; opacity: 0; visibility: hidden; }
+  .center { display: flex; flex-direction: column; align-items: center; text-align: center; }
+
+  .gold { background: linear-gradient(90deg, var(--gold-hi), var(--gold) 55%, var(--gold-2));
+    -webkit-background-clip: text; background-clip: text; color: transparent; }
+  h1 { font-weight: 900; font-size: 96px; line-height: 1.22; color: #fff; letter-spacing: -.5px; }
+  h2 { font-weight: 800; font-size: 74px; line-height: 1.25; color: #fff; }
+  .sub { font-size: 40px; font-weight: 600; color: var(--muted); line-height: 1.5; }
+  .kicker { display: inline-flex; align-items: center; gap: 14px; font-size: 34px; font-weight: 700; color: var(--gold);
+    padding: 12px 30px; border-radius: 999px; background: rgba(232,178,58,.12); border: 1.5px solid rgba(232,178,58,.35); }
+  .kicker svg { width: 36px; height: 36px; }
+  .w { display: inline-block; }
+
+  .logo-mark { width: 220px; height: 220px; border-radius: 56px; display: grid; place-items: center; position: relative; overflow: hidden;
+    font-family: "Inter"; font-weight: 800; font-size: 96px; color: #2A1A08; letter-spacing: 2px;
+    background: linear-gradient(135deg, #F6D47A 0%, #E8B23A 45%, #C98A12 100%);
+    box-shadow: inset 0 3px 0 rgba(255,255,255,.45), 0 30px 90px rgba(232,178,58,.45); }
+  .logo-mark .shine { position: absolute; top: -50%; left: -80%; width: 60%; height: 200%; transform: rotate(20deg);
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.75), transparent); }
+  .wordmark { font-family: "Inter"; font-weight: 800; font-size: 92px; letter-spacing: 8px; color: #fff; direction: ltr; }
+
+  /* devices */
+  .laptop { position: absolute; width: 1000px; left: 40px; }
+  .laptop .screen { width: 1000px; height: 625px; border-radius: 26px 26px 0 0; background: #0b0806; padding: 16px; border: 2px solid #3a2a1e; }
+  .laptop .screen .vp { width: 100%; height: 100%; border-radius: 12px; overflow: hidden; position: relative; }
+  .laptop .screen img { position: absolute; top: 0; left: 0; width: 100%; }
+  .laptop .base { width: 1080px; margin-left: -40px; height: 34px; border-radius: 0 0 30px 30px;
+    background: linear-gradient(180deg, #4a382a, #241a12); box-shadow: 0 40px 80px rgba(0,0,0,.6); }
+  .phone { position: absolute; width: 520px; height: 1060px; border-radius: 76px; padding: 18px; background: #0b0806;
+    border: 3px solid #4a382a; box-shadow: 0 60px 120px rgba(0,0,0,.65), 0 0 0 10px rgba(232,178,58,.08); }
+  .phone .vp { width: 100%; height: 100%; border-radius: 60px; overflow: hidden; position: relative; background: #fff; }
+  .phone .vp img { position: absolute; top: 0; left: 0; width: 100%; }
+  .phone .notch { position: absolute; top: 30px; left: 50%; width: 150px; height: 40px; margin-left: -75px; border-radius: 30px; background: #0b0806; z-index: 2; }
+
+  .chip { display: inline-flex; align-items: center; gap: 14px; padding: 18px 28px; border-radius: 22px; font-size: 34px; font-weight: 700;
+    color: var(--cream); background: rgba(42,30,23,.92); border: 1.5px solid rgba(232,178,58,.28); box-shadow: 0 10px 30px rgba(0,0,0,.35); white-space: nowrap; }
+  .chip svg { width: 38px; height: 38px; color: var(--gold); flex: none; }
+  .card { background: rgba(36,26,19,.92); border: 1.5px solid rgba(232,178,58,.25); border-radius: 36px; box-shadow: 0 30px 80px rgba(0,0,0,.45); }
+
+  /* S1 hook */
+  #s1 .floaters i, #s1 .floaters svg { position: absolute; color: rgba(232,178,58,.35); width: 130px; height: 130px; }
+  #s1 .line { font-size: 82px; font-weight: 800; color: #fff; line-height: 1.35; position: relative; display: inline-block; }
+  #s1 .strike { position: absolute; right: -10px; left: -10px; top: 54%; height: 10px; border-radius: 6px; background: var(--bad); transform-origin: right center; transform: scaleX(0); }
+  #s1 .q { font-size: 104px; font-weight: 900; }
+
+  /* S3 modules */
+  #s3 .mods { position: absolute; top: 1110px; left: 40px; right: 40px; display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; }
+
+  /* S4 offline badge */
+  .badge-off { position: absolute; display: flex; align-items: center; gap: 18px; padding: 22px 36px; border-radius: 999px; font-size: 40px; font-weight: 800;
+    color: #10281A; background: linear-gradient(135deg, #86EFAC, #4ADE80); box-shadow: 0 20px 60px rgba(74,222,128,.35); }
+  .badge-off svg { width: 48px; height: 48px; }
+  .sync-dot { position: absolute; width: 26px; height: 26px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 30px var(--gold); }
+
+  /* S5 POS */
+  .stat { padding: 34px 30px; text-align: center; }
+  .stat .v { font-family: "Inter"; font-weight: 800; font-size: 120px; line-height: 1; color: #fff; }
+  .stat .v small { font-size: 56px; color: var(--gold); }
+  .stat .l { font-size: 34px; font-weight: 700; color: var(--muted); margin-top: 14px; }
+  .receipt { position: absolute; width: 560px; left: 260px; top: 1060px; background: #FFFDF8; color: #2A1F17; border-radius: 24px 24px 0 0; padding: 36px 40px 30px;
+    box-shadow: 0 40px 100px rgba(0,0,0,.55); }
+  .receipt .row { display: flex; justify-content: space-between; font-size: 30px; font-weight: 600; padding: 8px 0; border-bottom: 2px dashed #ECE4DA; }
+  .receipt .row:last-child { border: 0; font-size: 38px; font-weight: 900; color: var(--brand); padding-top: 16px; }
+  .pay { display: flex; gap: 16px; justify-content: center; margin-top: 22px; }
+  .pay span { display: inline-flex; gap: 10px; align-items: center; font-size: 26px; font-weight: 700; padding: 10px 20px; border-radius: 14px; background: #F8EEDF; color: #8A4F0E; }
+  .pay svg { width: 30px; height: 30px; }
+
+  /* S6 recipe */
+  .recipe { position: absolute; left: 70px; right: 70px; top: 700px; padding: 46px 50px; }
+  .ing { display: grid; grid-template-columns: 250px 1fr 190px; align-items: center; gap: 24px; margin-bottom: 30px; font-size: 36px; font-weight: 700; }
+  .ing .bar { height: 30px; border-radius: 15px; background: rgba(255,255,255,.07); overflow: hidden; }
+  .ing .bar b { display: block; height: 100%; border-radius: 15px; background: linear-gradient(90deg, var(--gold-2), var(--gold-hi)); transform-origin: right; transform: scaleX(0); }
+  .ing .amt { text-align: left; color: var(--muted); }
+  .unit { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; padding-top: 34px; border-top: 2px solid rgba(232,178,58,.25); }
+  .unit .lbl { font-size: 40px; font-weight: 800; }
+  .unit .val { font-family: "Inter"; font-weight: 800; font-size: 96px; direction: ltr; }
+  .tags { position: absolute; left: 60px; right: 60px; top: 1440px; display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; }
+
+  /* S7 flow + chart */
+  .flow { position: absolute; left: 60px; right: 60px; top: 690px; height: 260px; }
+  .node { position: absolute; top: 0; width: 210px; display: flex; flex-direction: column; align-items: center; gap: 16px; font-size: 32px; font-weight: 800; }
+  .node .ic { width: 150px; height: 150px; border-radius: 40px; display: grid; place-items: center; background: rgba(42,30,23,.95); border: 2px solid rgba(232,178,58,.45); }
+  .node .ic svg { width: 72px; height: 72px; color: var(--gold); }
+  .flow .link { position: absolute; top: 74px; height: 6px; border-radius: 3px; background: linear-gradient(270deg, var(--gold-hi), var(--gold-2)); transform-origin: right; transform: scaleX(0); }
+  .chart { position: absolute; left: 90px; right: 90px; top: 1040px; height: 520px; padding: 40px 50px; }
+  .bars { position: absolute; left: 60px; right: 60px; bottom: 60px; height: 300px; display: flex; align-items: flex-end; justify-content: space-between; direction: ltr; }
+  .bars b { width: 92px; border-radius: 18px 18px 6px 6px; background: linear-gradient(180deg, var(--gold-hi), var(--gold-2)); transform-origin: bottom; transform: scaleY(0); }
+  .margin { position: absolute; top: 34px; right: 50px; text-align: right; }
+  .margin .v { font-family: "Inter"; font-weight: 800; font-size: 88px; color: #fff; direction: ltr; display: inline-block; }
+  .margin .l { font-size: 32px; font-weight: 700; color: var(--muted); }
+  .trend { position: absolute; top: 46px; left: 50px; display: flex; gap: 10px; align-items: center; color: var(--ok); font-size: 34px; font-weight: 800; }
+  .trend svg { width: 44px; height: 44px; }
+
+  /* S8 trust */
+  .grid6 { position: absolute; left: 60px; right: 60px; top: 640px; display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+  .tile { padding: 38px 34px; display: flex; flex-direction: column; gap: 18px; min-height: 250px; }
+  .tile svg { width: 64px; height: 64px; color: var(--gold); }
+  .tile b { font-size: 38px; font-weight: 800; color: #fff; line-height: 1.3; }
+  .tile span { font-size: 28px; font-weight: 600; color: var(--muted); line-height: 1.4; }
+
+  /* S9 CTA */
+  .cta { display: inline-flex; align-items: center; gap: 22px; padding: 36px 70px; border-radius: 999px; font-size: 54px; font-weight: 900; color: #2A1A08;
+    background: linear-gradient(135deg, #F6D47A, #E8B23A 55%, #C98A12); box-shadow: 0 30px 80px rgba(232,178,58,.45); }
+  .cta svg { width: 60px; height: 60px; }
+
+  /* transition wipe */
+  #wipe { position: absolute; left: -10%; width: 120%; height: 2400px; top: 2000px; transform: rotate(-8deg); z-index: 50;
+    background: linear-gradient(180deg, #F6D47A, #E8B23A 40%, #C98A12); }
+  #progress { position: absolute; top: 0; right: 0; height: 8px; width: 1080px; transform-origin: right; transform: scaleX(0); z-index: 60;
+    background: linear-gradient(270deg, var(--gold-hi), var(--gold-2)); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="grain"></div>
+  <div id="glow"></div>
+
+  <!-- S1 — hook: the pain -->
+  <section class="scene center" id="s1">
+    <div class="floaters">
+      <i data-lucide="file-spreadsheet" style="top:260px;left:90px"></i>
+      <i data-lucide="notebook-pen" style="top:300px;right:110px"></i>
+      <i data-lucide="message-circle" style="top:1420px;left:140px"></i>
+      <i data-lucide="calculator" style="top:1460px;right:150px"></i>
+      <i data-lucide="receipt" style="top:880px;left:-20px"></i>
+      <i data-lucide="folder-open" style="top:960px;right:-10px"></i>
+    </div>
+    <div style="margin-top:560px" class="center">
+      <div class="line" id="l1">المبيعات في إكسل<span class="strike"></span></div>
+      <div class="line" id="l2">المخزون في دفتر<span class="strike"></span></div>
+      <div class="line" id="l3">والمناديب على الواتساب<span class="strike"></span></div>
+      <div class="q gold" id="l4" style="margin-top:46px">والأرقام ما تتطابقش؟</div>
+    </div>
+  </section>
+
+  <!-- S2 — brand reveal -->
+  <section class="scene center" id="s2">
+    <div style="margin-top:520px" class="center">
+      <div class="logo-mark" id="logo">GC<span class="shine"></span></div>
+      <div class="wordmark" id="wm" style="margin-top:56px">GOLDEN ERP</div>
+      <h1 id="s2h" style="margin-top:60px"><span class="w">إدارة</span> <span class="w">شركتك</span><br><span class="w gold">من</span> <span class="w gold">مكان</span> <span class="w gold">واحد</span></h1>
+      <p class="sub" id="s2p" style="margin-top:34px;max-width:900px">منصة سحابية عربية للتصنيع والتجارة والتوزيع</p>
+    </div>
+  </section>
+
+  <!-- S3 — one system, 17 modules -->
+  <section class="scene" id="s3">
+    <div class="center" style="margin-top:250px">
+      <div class="kicker"><i data-lucide="layers"></i>نظام واحد مترابط</div>
+      <h2 style="margin-top:24px"><span class="gold num">17</span> وحدة… شاشة واحدة</h2>
+    </div>
+    <div class="laptop" id="lap" style="top:470px">
+      <div class="screen"><div class="vp"><img id="lapimg" src="assets/desktop-home.png"></div></div>
+      <div class="base"></div>
+    </div>
+    <div class="mods" id="mods">
+      <span class="chip"><i data-lucide="shopping-cart"></i>المبيعات</span>
+      <span class="chip"><i data-lucide="package-check"></i>المشتريات</span>
+      <span class="chip"><i data-lucide="boxes"></i>المخازن</span>
+      <span class="chip"><i data-lucide="factory"></i>التصنيع</span>
+      <span class="chip"><i data-lucide="shield-check"></i>الجودة</span>
+      <span class="chip"><i data-lucide="truck"></i>المناديب</span>
+      <span class="chip"><i data-lucide="scan-barcode"></i>نقاط البيع</span>
+      <span class="chip"><i data-lucide="users"></i>الموارد البشرية</span>
+      <span class="chip"><i data-lucide="wallet"></i>الرواتب</span>
+      <span class="chip"><i data-lucide="calculator"></i>المحاسبة</span>
+      <span class="chip"><i data-lucide="landmark"></i>الأصول</span>
+      <span class="chip"><i data-lucide="bar-chart-3"></i>التقارير</span>
+    </div>
+  </section>
+
+  <!-- S4 — field sales, offline -->
+  <section class="scene" id="s4">
+    <div class="center" style="margin-top:250px">
+      <div class="kicker"><i data-lucide="truck"></i>المناديب والتوزيع</div>
+      <h2 style="margin-top:24px">المندوب يبيع ويحصّل<br><span class="gold">حتى بدون شبكة</span></h2>
+    </div>
+    <div class="phone" id="ph4" style="left:280px;top:620px"><div class="notch"></div><div class="vp"><img id="ph4img" src="assets/phone-rep.png"></div></div>
+    <div class="badge-off" id="off" style="left:70px;top:820px"><i data-lucide="wifi-off"></i>بدون إنترنت</div>
+    <div class="badge-off" id="on" style="right:60px;top:1380px;background:linear-gradient(135deg,#F6D47A,#E8B23A);color:#2A1A08;box-shadow:0 20px 60px rgba(232,178,58,.4)"><i data-lucide="refresh-cw"></i>تزامن تلقائي</div>
+  </section>
+
+  <!-- S5 — POS -->
+  <section class="scene" id="s5">
+    <div class="center" style="margin-top:250px">
+      <div class="kicker"><i data-lucide="scan-barcode"></i>نقاط البيع</div>
+      <h2 style="margin-top:24px">كاشير سريع… <span class="gold">ما يوقفش</span></h2>
+    </div>
+    <div style="position:absolute;top:640px;left:60px;right:60px;display:grid;grid-template-columns:1fr 1fr;gap:26px">
+      <div class="card stat"><div class="v"><span id="c48">0</span></div><div class="l">عملية بيع في الثانية</div></div>
+      <div class="card stat"><div class="v"><span id="c0">20</span><small> / 0</small></div><div class="l">كاشير معًا · صفر أخطاء</div></div>
+    </div>
+    <div class="receipt" id="rcpt">
+      <div class="row"><span>رقائق بطاطس 40غ × 3</span><span class="num">2.250</span></div>
+      <div class="row"><span>رقائق ذرة 25غ × 2</span><span class="num">1.000</span></div>
+      <div class="row"><span>الإجمالي</span><span class="num">3.250</span></div>
+      <div class="pay"><span><i data-lucide="credit-card"></i>بطاقة</span><span><i data-lucide="smartphone"></i>محفظة</span><span><i data-lucide="banknote"></i>نقدًا</span></div>
+    </div>
+  </section>
+
+  <!-- S6 — manufacturing & exact cost -->
+  <section class="scene" id="s6">
+    <div class="center" style="margin-top:250px">
+      <div class="kicker"><i data-lucide="factory"></i>التصنيع والوصفات</div>
+      <h2 style="margin-top:24px">اعرف تكلفة كل كيس<br><span class="gold">بالضبط</span></h2>
+    </div>
+    <div class="card recipe" id="rec">
+      <div style="font-size:34px;font-weight:800;color:var(--gold);margin-bottom:34px">وصفة: رقائق بطاطس 40غ · دفعة 1,000 كيس</div>
+      <div class="ing"><span>بطاطس طازجة</span><span class="bar"><b style="width:100%"></b></span><span class="amt num">92.400</span></div>
+      <div class="ing"><span>زيت نباتي</span><span class="bar"><b style="width:54.5%"></b></span><span class="amt num">50.400</span></div>
+      <div class="ing"><span>فيلم تغليف</span><span class="bar"><b style="width:44.2%"></b></span><span class="amt num">40.800</span></div>
+      <div class="ing"><span>ملح طعام</span><span class="bar"><b style="width:3%"></b></span><span class="amt num">0.720</span></div>
+      <div class="unit"><span class="lbl">تكلفة الكيس الواحد</span><span class="val gold" id="ucost">0.0000</span></div>
+    </div>
+    <div class="tags" id="tags6">
+      <span class="chip"><i data-lucide="percent"></i>الهدر محسوب</span>
+      <span class="chip"><i data-lucide="calendar-clock"></i>التشغيلات والصلاحية</span>
+      <span class="chip"><i data-lucide="microscope"></i>فحص الجودة</span>
+    </div>
+  </section>
+
+  <!-- S7 — automatic accounting + BI -->
+  <section class="scene" id="s7">
+    <div class="center" style="margin-top:250px">
+      <div class="kicker"><i data-lucide="sparkles"></i>محاسبة تلقائية</div>
+      <h2 style="margin-top:24px">كل عملية تنعكس<br><span class="gold">في حساباتك فورًا</span></h2>
+    </div>
+    <div class="flow" id="flow">
+      <div class="node" style="right:0"><div class="ic"><i data-lucide="file-text"></i></div>فاتورة</div>
+      <div class="link" style="right:180px;width:100px"></div>
+      <div class="node" style="right:250px"><div class="ic"><i data-lucide="boxes"></i></div>مخزون</div>
+      <div class="link" style="right:430px;width:100px"></div>
+      <div class="node" style="right:500px"><div class="ic"><i data-lucide="book-open-check"></i></div>قيد محاسبي</div>
+      <div class="link" style="right:680px;width:100px"></div>
+      <div class="node" style="right:750px"><div class="ic"><i data-lucide="bar-chart-3"></i></div>تقرير</div>
+    </div>
+    <div class="card chart" id="chart">
+      <div class="margin"><div class="l">هامش الربح الإجمالي</div><div class="v"><span id="mg">0.0</span>%</div></div>
+      <div class="trend"><i data-lucide="trending-up"></i>لحظيًا</div>
+      <div class="bars"><b style="height:22%"></b><b style="height:48%"></b><b style="height:39%"></b><b style="height:70%"></b><b style="height:58%"></b><b style="height:100%"></b></div>
+    </div>
+  </section>
+
+  <!-- S8 — trust -->
+  <section class="scene" id="s8">
+    <div class="center" style="margin-top:250px">
+      <h2>آمن. دقيق. <span class="gold">عربي أولًا.</span></h2>
+      <p class="sub" style="margin-top:14px">مبني لشركات التصنيع والتوزيع</p>
+    </div>
+    <div class="grid6" id="grid6">
+      <div class="card tile"><i data-lucide="lock-keyhole"></i><b>بيانات شركتك معزولة تمامًا</b><span>عزل على مستوى قاعدة البيانات</span></div>
+      <div class="card tile"><i data-lucide="user-cog"></i><b>صلاحيات حسب الدور والفرع</b><span>كل موظف يشوف شغله فقط</span></div>
+      <div class="card tile"><i data-lucide="history"></i><b>سجل تدقيق لكل حركة</b><span>من فعل ماذا ومتى</span></div>
+      <div class="card tile"><i data-lucide="scale"></i><b>قيد مزدوج لا يختل</b><span>لا تعديل بعد الترحيل — عكس فقط</span></div>
+      <div class="card tile"><i data-lucide="monitor-smartphone"></i><b>كمبيوتر وجوال وأندرويد</b><span>نفس النظام في كل مكان</span></div>
+      <div class="card tile"><i data-lucide="languages"></i><b>عربي وإنجليزي</b><span>ووضع ليلي مريح للعين</span></div>
+    </div>
+  </section>
+
+  <!-- S9 — CTA -->
+  <section class="scene center" id="s9">
+    <div style="margin-top:430px" class="center">
+      <div class="logo-mark" id="logo2" style="width:170px;height:170px;border-radius:44px;font-size:74px">GC<span class="shine"></span></div>
+      <div class="wordmark" style="margin-top:40px;font-size:76px">GOLDEN ERP</div>
+      <h1 id="s9h" style="margin-top:56px;font-size:88px">جرّب مجانًا<br><span class="gold">وأنشئ حساب شركتك</span></h1>
+      <div class="cta" id="cta" style="margin-top:64px"><i data-lucide="rocket"></i><span id="ctaText">ابدأ التجربة الآن</span></div>
+      <p class="sub" id="s9p" style="margin-top:44px;font-size:38px"><span id="ctaNote">الرابط في البايو</span></p>
+    </div>
+  </section>
+
+  <div id="wipe"></div>
+  <div id="progress"></div>
+</div>
+
+<script>
+  lucide.createIcons({ attrs: { "stroke-width": 1.9 } });
+
+  // Optional overrides: reel.html?cta=...&note=...
+  const qs = new URLSearchParams(location.search);
+  if (qs.get("cta")) document.getElementById("ctaText").textContent = qs.get("cta");
+  if (qs.get("note")) document.getElementById("ctaNote").textContent = qs.get("note");
+
+  const DUR = 34; // seconds
+  const tl = gsap.timeline({ paused: true, defaults: { ease: "power3.out" } });
+  const $ = (s) => document.querySelector(s);
+  const $$ = (s) => document.querySelectorAll(s);
+
+  // scene helpers
+  function show(id, at) { tl.set(id, { autoAlpha: 1 }, at); }
+  function hide(id, at) { tl.set(id, { autoAlpha: 0 }, at); }
+  function wipe(at) { // gold diagonal wipe, covers the cut at `at`
+    tl.fromTo("#wipe", { y: 0 }, { y: -4900, duration: 0.7, ease: "power2.inOut" }, at - 0.35);
+  }
+  function counter(el, to, decimals, at, dur) {
+    const o = { v: 0 };
+    tl.to(o, { v: to, duration: dur, ease: "power2.out", onUpdate: () => { $(el).textContent = o.v.toFixed(decimals); } }, at);
+  }
+
+  tl.to("#progress", { scaleX: 1, duration: DUR, ease: "none" }, 0);
+  tl.to("#glow", { x: 200, y: -260, duration: DUR, ease: "sine.inOut" }, 0);
+
+  /* S1 — 0 → 3.4 */
+  show("#s1", 0);
+  tl.from("#s1 .floaters svg", { scale: 0, rotation: -40, opacity: 0, duration: .6, stagger: .06 }, 0);
+  tl.to("#s1 .floaters svg", { y: "+=40", rotation: "+=12", duration: 3.4, ease: "sine.inOut", stagger: .1 }, 0.3);
+  ["#l1", "#l2", "#l3"].forEach((l, i) => {
+    tl.from(l, { y: 60, opacity: 0, duration: .45 }, 0.15 + i * 0.5);
+    tl.to(l + " .strike", { scaleX: 1, duration: .25, ease: "power2.in" }, 0.45 + i * 0.5);
+    tl.to(l, { opacity: .45, duration: .25 }, 0.6 + i * 0.5);
+  });
+  tl.from("#l4", { scale: .6, opacity: 0, duration: .5, ease: "back.out(2)" }, 1.75);
+  tl.to("#l4", { x: 12, duration: .06, repeat: 5, yoyo: true, ease: "none" }, 2.3);
+  wipe(3.4); hide("#s1", 3.4);
+
+  /* S2 — 3.4 → 7.0 */
+  show("#s2", 3.4);
+  tl.from("#logo", { scale: 0, rotation: -25, duration: .8, ease: "back.out(1.8)" }, 3.5);
+  tl.fromTo("#logo .shine", { x: 0 }, { x: 700, duration: .9, ease: "power2.inOut" }, 4.1);
+  tl.from("#wm", { letterSpacing: "40px", opacity: 0, duration: .8 }, 3.8);
+  tl.from("#s2h .w", { y: 70, opacity: 0, duration: .5, stagger: .09 }, 4.2);
+  tl.from("#s2p", { y: 30, opacity: 0, duration: .5 }, 5.0);
+  tl.to("#s2 > div", { scale: 1.05, duration: 3.6, ease: "none" }, 3.4);
+  wipe(7.0); hide("#s2", 7.0);
+
+  /* S3 — 7.0 → 11.4 */
+  show("#s3", 7.0);
+  tl.from("#s3 .kicker, #s3 h2", { y: 50, opacity: 0, duration: .5, stagger: .1 }, 7.1);
+  tl.from("#lap", { y: 260, rotationX: 35, opacity: 0, duration: .9, transformPerspective: 1600 }, 7.2);
+  tl.fromTo("#lapimg", { y: 0 }, { y: -40, duration: 1.4, ease: "sine.inOut" }, 8.0);
+  tl.to("#lapimg", { opacity: 0, duration: .25 }, 9.3);
+  tl.set("#lapimg", { attr: { src: "assets/desktop-invoices.png" }, y: 0 }, 9.55);
+  tl.to("#lapimg", { opacity: 1, duration: .25 }, 9.55);
+  tl.from("#mods .chip", { y: 80, scale: .6, opacity: 0, duration: .45, stagger: .07, ease: "back.out(1.7)" }, 7.9);
+  tl.to("#lap", { scale: 1.03, duration: 3, ease: "none" }, 8.2);
+  wipe(11.4); hide("#s3", 11.4);
+
+  /* S4 — 11.4 → 15.6 */
+  show("#s4", 11.4);
+  tl.from("#s4 .kicker, #s4 h2", { y: 50, opacity: 0, duration: .5, stagger: .1 }, 11.5);
+  tl.from("#ph4", { y: 500, rotation: 8, duration: .9 }, 11.55);
+  tl.fromTo("#ph4img", { y: 0 }, { y: -520, duration: 2.6, ease: "power1.inOut" }, 12.6);
+  tl.from("#off", { x: -400, opacity: 0, duration: .55, ease: "back.out(1.6)" }, 12.2);
+  tl.to("#off", { scale: 1.08, duration: .35, repeat: 3, yoyo: true, ease: "sine.inOut" }, 12.8);
+  tl.from("#on", { x: 400, opacity: 0, duration: .55, ease: "back.out(1.6)" }, 13.9);
+  tl.to("#on svg", { rotation: 360, duration: 1.2, ease: "none", transformOrigin: "50% 50%" }, 14.3);
+  wipe(15.6); hide("#s4", 15.6);
+
+  /* S5 — 15.6 → 19.8 */
+  show("#s5", 15.6);
+  tl.from("#s5 .kicker, #s5 h2", { y: 50, opacity: 0, duration: .5, stagger: .1 }, 15.7);
+  tl.from("#s5 .stat", { y: 80, opacity: 0, duration: .55, stagger: .15 }, 16.0);
+  counter("#c48", 48, 0, 16.2, 1.6);
+  tl.from("#rcpt", { y: 900, duration: 1.0, ease: "power2.out" }, 16.6);
+  tl.from("#rcpt .row", { opacity: 0, x: 60, duration: .35, stagger: .2 }, 17.3);
+  tl.from("#rcpt .pay span", { scale: 0, duration: .35, stagger: .12, ease: "back.out(2)" }, 18.1);
+  wipe(19.8); hide("#s5", 19.8);
+
+  /* S6 — 19.8 → 24.0 */
+  show("#s6", 19.8);
+  tl.from("#s6 .kicker, #s6 h2", { y: 50, opacity: 0, duration: .5, stagger: .1 }, 19.9);
+  tl.from("#rec", { y: 120, opacity: 0, duration: .7 }, 20.1);
+  tl.to("#rec .bar b", { scaleX: 1, duration: .8, stagger: .18, ease: "power2.out" }, 20.6);
+  counter("#ucost", 0.1843, 4, 21.2, 1.4);
+  tl.from("#tags6 .chip", { y: 60, opacity: 0, duration: .4, stagger: .12, ease: "back.out(1.7)" }, 22.2);
+  tl.to("#ucost", { scale: 1.12, duration: .25, yoyo: true, repeat: 1, transformOrigin: "50% 50%" }, 22.6);
+  wipe(24.0); hide("#s6", 24.0);
+
+  /* S7 — 24.0 → 28.2 */
+  show("#s7", 24.0);
+  tl.from("#s7 .kicker, #s7 h2", { y: 50, opacity: 0, duration: .5, stagger: .1 }, 24.1);
+  const nodes = $$("#flow .node"), links = $$("#flow .link");
+  nodes.forEach((n, i) => {
+    tl.from(n, { scale: 0, opacity: 0, duration: .4, ease: "back.out(2)" }, 24.4 + i * 0.35);
+    if (links[i]) tl.to(links[i], { scaleX: 1, duration: .3 }, 24.6 + i * 0.35);
+  });
+  tl.from("#chart", { y: 120, opacity: 0, duration: .6 }, 25.4);
+  tl.to("#chart .bars b", { scaleY: 1, duration: .7, stagger: .1, ease: "back.out(1.4)" }, 25.7);
+  counter("#mg", 34.9, 1, 25.8, 1.5);
+  wipe(28.2); hide("#s7", 28.2);
+
+  /* S8 — 28.2 → 31.0 */
+  show("#s8", 28.2);
+  tl.from("#s8 h2, #s8 .sub", { y: 50, opacity: 0, duration: .5, stagger: .1 }, 28.3);
+  tl.from("#grid6 .tile", { y: 90, opacity: 0, scale: .9, duration: .5, stagger: .1 }, 28.5);
+  wipe(31.0); hide("#s8", 31.0);
+
+  /* S9 — 31.0 → 34.0 */
+  show("#s9", 31.0);
+  tl.from("#logo2", { scale: 0, rotation: 25, duration: .7, ease: "back.out(1.8)" }, 31.05);
+  tl.fromTo("#logo2 .shine", { x: 0 }, { x: 600, duration: .8 }, 31.6);
+  tl.from("#s9 .wordmark", { opacity: 0, y: 30, duration: .5 }, 31.2);
+  tl.from("#s9h", { y: 60, opacity: 0, duration: .55 }, 31.4);
+  tl.from("#cta", { scale: 0, duration: .6, ease: "back.out(2)" }, 31.9);
+  tl.to("#cta", { scale: 1.06, duration: .4, repeat: 3, yoyo: true, ease: "sine.inOut" }, 32.5);
+  tl.from("#s9p", { opacity: 0, y: 20, duration: .4 }, 32.4);
+  tl.set({}, {}, DUR);
+
+  // Hide the wipe until needed (it starts below the frame).
+  // Render hook: the renderer calls seek(t) for each frame.
+  window.DURATION = DUR;
+  window.seek = (t) => { tl.seek(t, false); };
+  window.ready = Promise.all([document.fonts.ready,
+    ...[...document.images].map((im) => im.decode().catch(() => {})),
+    ...["assets/desktop-invoices.png"].map((src) => { const i = new Image(); i.src = src; return i.decode().catch(() => {}); })
+  ]).then(() => true);
+  // In a normal browser tab, play it live.
+  if (!navigator.webdriver) { tl.play(); }
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "golden-erp-reel",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "music": "python3 music.py",
+    "render": "node render.mjs",
+    "preview": "node render.mjs --preview"
+  },
+  "dependencies": {
+    "@fontsource/cairo": "^5.3.1",
+    "@fontsource/inter": "^5.3.2",
+    "gsap": "^3.15.1",
+    "lucide": "^1.93.0"
+  }
+}
